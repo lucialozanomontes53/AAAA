@@ -153,13 +153,17 @@
 
     // Memes flotando: cada uno va a la deriva, rebota en los bordes,
     // sube y baja un poco y se balancea.
-    const memes = [...document.querySelectorAll('.meme')].map((el, i) => {
+    const lista = [...document.querySelectorAll('.meme')];
+    const cols = 3, filas = Math.ceil(lista.length / cols);
+    const memes = lista.map((el, i) => {
       const angulo = Math.random() * Math.PI * 2;
       const velocidad = 25 + Math.random() * 30; // px por segundo
+      // Cada meme empieza en su propia zona de la pantalla
+      const celdaW = innerWidth / cols, celdaH = innerHeight / filas;
       return {
         el,
-        x: Math.random() * (innerWidth - 200),
-        y: Math.random() * (innerHeight - 200),
+        x: (i % cols) * celdaW + Math.random() * Math.max(celdaW - 200, 0),
+        y: Math.floor(i / cols) * celdaH + Math.random() * Math.max(celdaH - 200, 0),
         vx: Math.cos(angulo) * velocidad,
         vy: Math.sin(angulo) * velocidad,
         fase: Math.random() * Math.PI * 2,

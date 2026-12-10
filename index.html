@@ -14,8 +14,44 @@
       font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
     }
 
+    /* Memes flotando por el fondo */
+    #memes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+    .meme {
+      position: absolute;
+      width: clamp(70px, 12vw, 170px);
+      border-radius: 10px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, .4);
+      user-select: none;
+      animation: vibrar .12s linear infinite;
+    }
+    /* Cada meme en su sitio, alrededor del cartel */
+    /* 5 arriba y 4 abajo, con orden mezclado */
+    .meme:nth-child(1) { top: 4%;    left: 2%;  --r: -8deg; animation-duration: .11s; }
+    .meme:nth-child(7) { top: 9%;    left: 22%; --r: 5deg;  animation-duration: .13s; }
+    .meme:nth-child(2) { top: 2%;    left: 42%; --r: 4deg;  animation-duration: .14s; }
+    .meme:nth-child(9) { top: 8%;    left: 61%; --r: -6deg; animation-duration: .10s; }
+    .meme:nth-child(3) { top: 5%;    left: 81%; --r: 7deg;  animation-duration: .12s; }
+    .meme:nth-child(4) { bottom: 4%; left: 4%;  --r: 6deg;  animation-duration: .13s; }
+    .meme:nth-child(8) { bottom: 8%; left: 29%; --r: -4deg; animation-duration: .11s; }
+    .meme:nth-child(5) { bottom: 3%; left: 54%; --r: -5deg; animation-duration: .12s; }
+    .meme:nth-child(6) { bottom: 7%; left: 79%; --r: -7deg; animation-duration: .15s; }
+
+    @keyframes vibrar {
+      0%   { transform: translate(0, 0)     rotate(var(--r)); }
+      20%  { transform: translate(-3px, 2px) rotate(calc(var(--r) - 1.5deg)); }
+      40%  { transform: translate(3px, -2px) rotate(calc(var(--r) + 1.5deg)); }
+      60%  { transform: translate(-2px, -3px) rotate(var(--r)); }
+      80%  { transform: translate(2px, 3px)  rotate(calc(var(--r) - 1deg)); }
+      100% { transform: translate(0, 0)     rotate(var(--r)); }
+    }
+
     /* Botón súper descentrado */
     #boton {
+      z-index: 5;
       position: fixed;
       left: 4vw;
       bottom: 6vh;
@@ -51,6 +87,7 @@
       border: 6px solid #fff;
       background: #000;
       text-align: center;
+      z-index: 2;
       animation: sacudida .15s infinite, entrada .35s ease-out;
     }
 
@@ -99,7 +136,8 @@
     /* Si el sistema pide menos movimiento, sin flashes */
     @media (prefers-reduced-motion: reduce) {
       #overlay { animation: none; background: rgba(255, 0, 51, .85); }
-      #popup, #popup h1 { animation: none; }
+      #popup, #popup h1, .meme { animation: none; }
+      .meme { transform: rotate(var(--r)); }
     }
   </style>
 </head>
@@ -107,6 +145,18 @@
   <button id="boton">PULSA</button>
 
   <div id="overlay" role="dialog" aria-modal="true" aria-label="Aviso">
+    <div id="memes" aria-hidden="true">
+      <img class="meme" src="memes/gatito-trono.jpg" alt="">
+      <img class="meme" src="memes/shrek.jpg" alt="">
+      <img class="meme" src="memes/lobo.jpg" alt="">
+      <img class="meme" src="memes/conejo.jpg" alt="">
+      <img class="meme" src="memes/aliens.jpg" alt="">
+      <img class="meme" src="memes/vestido.jpg" alt="">
+      <img class="meme" src="memes/senor-kitty.jpg" alt="">
+      <img class="meme" src="memes/bebes-pelea.jpg" alt="">
+      <img class="meme" src="memes/bebe-princesa.jpg" alt="">
+    </div>
+
     <div id="popup">
       <button id="cerrar" aria-label="Cerrar">×</button>
       <h1>VES AL MÉDICO</h1>
@@ -122,6 +172,7 @@
     document.getElementById('cerrar').addEventListener('click', cerrar);
     overlay.addEventListener('click', e => { if (e.target === overlay) cerrar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+
   </script>
 </body>
 </html>

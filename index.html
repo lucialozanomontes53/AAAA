@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>AAAA</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -11,6 +13,9 @@
       height: 100%;
       background: #000;
       overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
       font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
     }
 
@@ -40,6 +45,22 @@
     .meme:nth-child(5) { bottom: 3%; left: 54%; --r: -5deg; animation-duration: .12s; }
     .meme:nth-child(6) { bottom: 7%; left: 79%; --r: -7deg; animation-duration: .15s; }
 
+    /* Móvil en vertical (iPhone) */
+    @media (max-width: 600px) and (orientation: portrait) {
+      #popup { padding: 40px 18px; }
+      #popup h1 { font-size: 12vw; }
+      .meme { width: 27vw; }
+      .meme:nth-child(1) { top: calc(2% + env(safe-area-inset-top)); left: 3%; }
+      .meme:nth-child(7) { top: calc(4% + env(safe-area-inset-top)); left: 36%; }
+      .meme:nth-child(2) { top: calc(1% + env(safe-area-inset-top)); left: 69%; }
+      .meme:nth-child(9) { top: 19%; left: 14%; }
+      .meme:nth-child(3) { top: 20%; left: 55%; }
+      .meme:nth-child(4) { bottom: 19%; left: 6%; }
+      .meme:nth-child(8) { bottom: 21%; left: 60%; }
+      .meme:nth-child(5) { bottom: calc(2% + env(safe-area-inset-bottom)); left: 18%; }
+      .meme:nth-child(6) { bottom: calc(4% + env(safe-area-inset-bottom)); left: 62%; }
+    }
+
     @keyframes vibrar {
       0%   { transform: translate(0, 0)     rotate(var(--r)); }
       20%  { transform: translate(-3px, 2px) rotate(calc(var(--r) - 1.5deg)); }
@@ -53,8 +74,10 @@
     #boton {
       z-index: 5;
       position: fixed;
-      left: 4vw;
-      bottom: 6vh;
+      left: calc(4vw + env(safe-area-inset-left));
+      bottom: calc(6vh + env(safe-area-inset-bottom));
+      -webkit-appearance: none;
+      touch-action: manipulation;
       padding: 14px 26px;
       background: #000;
       color: #fff;
@@ -66,7 +89,10 @@
       cursor: pointer;
       transition: background .2s, color .2s, transform .2s;
     }
-    #boton:hover { background: #fff; color: #000; transform: scale(1.05); }
+    @media (hover: hover) {
+      #boton:hover { background: #fff; color: #000; transform: scale(1.05); }
+    }
+    #boton:active { background: #fff; color: #000; }
 
     /* Fondo del popup */
     #overlay {
@@ -84,6 +110,7 @@
     #popup {
       position: relative;
       padding: 60px 70px;
+      max-width: 92vw;
       border: 6px solid #fff;
       background: #000;
       text-align: center;
@@ -92,7 +119,7 @@
     }
 
     #popup h1 {
-      font-size: clamp(36px, 9vw, 120px);
+      font-size: clamp(30px, 9vw, 120px);
       line-height: 1;
       color: #fff;
       animation: texto .4s steps(1) infinite;
@@ -107,6 +134,9 @@
       color: #fff;
       font-size: 28px;
       cursor: pointer;
+      padding: 6px 10px;
+      -webkit-appearance: none;
+      touch-action: manipulation;
     }
 
     /* Flashes (≈2,5 por segundo) */

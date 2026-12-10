@@ -19,7 +19,6 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 1;
     }
     .meme {
       position: absolute;
@@ -70,6 +69,7 @@
       border: 6px solid #fff;
       background: #000;
       text-align: center;
+      z-index: 2;
       animation: sacudida .15s infinite, entrada .35s ease-out;
     }
 
@@ -123,18 +123,18 @@
   </style>
 </head>
 <body>
-  <div id="memes" aria-hidden="true">
-    <img class="meme" src="memes/gatito-trono.jpg" alt="">
-    <img class="meme" src="memes/shrek.jpg" alt="">
-    <img class="meme" src="memes/lobo.jpg" alt="">
-    <img class="meme" src="memes/conejo.jpg" alt="">
-    <img class="meme" src="memes/aliens.jpg" alt="">
-    <img class="meme" src="memes/vestido.jpg" alt="">
-  </div>
-
   <button id="boton">PULSA</button>
 
   <div id="overlay" role="dialog" aria-modal="true" aria-label="Aviso">
+    <div id="memes" aria-hidden="true">
+      <img class="meme" src="memes/gatito-trono.jpg" alt="">
+      <img class="meme" src="memes/shrek.jpg" alt="">
+      <img class="meme" src="memes/lobo.jpg" alt="">
+      <img class="meme" src="memes/conejo.jpg" alt="">
+      <img class="meme" src="memes/aliens.jpg" alt="">
+      <img class="meme" src="memes/vestido.jpg" alt="">
+    </div>
+
     <div id="popup">
       <button id="cerrar" aria-label="Cerrar">×</button>
       <h1>VES AL MÉDICO</h1>
@@ -143,7 +143,7 @@
 
   <script>
     const overlay = document.getElementById('overlay');
-    const abrir = () => overlay.classList.add('abierto');
+    const abrir = () => { overlay.classList.add('abierto'); repartir(); };
     const cerrar = () => overlay.classList.remove('abierto');
 
     document.getElementById('boton').addEventListener('click', abrir);
@@ -155,21 +155,24 @@
     // sube y baja un poco y se balancea.
     const lista = [...document.querySelectorAll('.meme')];
     const cols = 3, filas = Math.ceil(lista.length / cols);
-    const memes = lista.map((el, i) => {
-      const angulo = Math.random() * Math.PI * 2;
-      const velocidad = 25 + Math.random() * 30; // px por segundo
-      // Cada meme empieza en su propia zona de la pantalla
-      const celdaW = innerWidth / cols, celdaH = innerHeight / filas;
-      return {
-        el,
-        x: (i % cols) * celdaW + Math.random() * Math.max(celdaW - 200, 0),
-        y: Math.floor(i / cols) * celdaH + Math.random() * Math.max(celdaH - 200, 0),
-        vx: Math.cos(angulo) * velocidad,
-        vy: Math.sin(angulo) * velocidad,
-        fase: Math.random() * Math.PI * 2,
-        giro: 4 + Math.random() * 6 // grados máximos de balanceo
-      };
-    });
+    const memes = lista.map(el => ({ el }));
+    // Cada meme empieza en su propia zona de la pantalla, con dirección al azar
+    function repartir() {
+      memes.forEach((m, i) => {
+        const angulo = Math.random() * Math.PI * 2;
+        const velocidad = 40 + Math.random() * 40; // px por segundo
+        const celdaW = innerWidth / cols, celdaH = innerHeight / filas;
+        Object.assign(m, {
+          x: (i % cols) * celdaW + Math.random() * Math.max(celdaW - 200, 0),
+          y: Math.floor(i / cols) * celdaH + Math.random() * Math.max(celdaH - 200, 0),
+          vx: Math.cos(angulo) * velocidad,
+          vy: Math.sin(angulo) * velocidad,
+          fase: Math.random() * Math.PI * 2,
+          giro: 4 + Math.random() * 6 // grados máximos de balanceo
+        });
+      });
+    }
+    repartir();
 
     let anterior = performance.now();
     function animar(ahora) {
@@ -177,7 +180,7 @@
       anterior = ahora;
       const t = ahora / 1000;
 
-      for (const m of memes) {
+      if (overlay.classList.contains('abierto')) for (const m of memes) {
         const w = m.el.offsetWidth, h = m.el.offsetHeight;
         m.x += m.vx * dt;
         m.y += m.vy * dt;
